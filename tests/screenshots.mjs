@@ -101,6 +101,8 @@ await Promise.all(Object.entries(PICTURES).map(async ([name, { width, style, bac
     await page.waitForTimeout(400);
     await page.clock.runFor(500);
   }
+  // The time bar stays in view while looking back, and would cover the part below it.
+  if (only !== 'body') await page.evaluate(() => { window.card.shadowRoot.querySelector('#s-time').style.position = 'static'; });
   await page.locator(only).screenshot({ path: join(here, '..', 'images', `${name}.png`) });
   await context.close();
 }));

@@ -48,8 +48,8 @@ It works on a phone as well, with a circuit drawn for a narrow screen:
 
 [![Open this card in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=thoutenbos&repository=arotherm-modbus-card&category=plugin)
 
-1. Click the button above. It opens this card in the Marketplace of your own
-   Home Assistant. Before version 2026.11 that is
+1. Click the button above. It says *integration*, but it opens this card in the
+   Marketplace of your own Home Assistant. Before version 2026.11 that is
    [HACS](https://www.hacs.xyz/), which you install first.
 2. Add the repository, then install it. The card is not in the public catalog
    yet, so Home Assistant asks you to connect a GitHub account for this.
