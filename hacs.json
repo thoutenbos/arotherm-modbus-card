@@ -1,0 +1,5 @@
+{
+  "name": "aroTHERM Modbus Card",
+  "filename": "arotherm-modbus-card.js",
+  "homeassistant": "2025.12.0"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "arotherm-modbus-card",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "test": "node tests/test_card.mjs && node tests/browser_test.mjs",
+    "screenshots": "node tests/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

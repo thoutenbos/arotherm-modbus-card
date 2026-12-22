@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Logic, on recorded moments
+        run: node tests/test_card.mjs
+      - name: The card in a real browser
+        run: node tests/browser_test.mjs
+      - name: A tag has the number of the card
+        if: startsWith(github.ref, 'refs/tags/')
+        run: grep -qF "VERSION = '${GITHUB_REF_NAME#v}'" dist/arotherm-modbus-card.js
+
+  # The card needs sensors that the firmware's example configuration switches on.
+  # Not on pushes, because the two projects are released one after the other.
+  firmware:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: curl -fsSL -o example.yaml https://raw.githubusercontent.com/thoutenbos/esphome-arotherm-modbus/main/arotherm-modbus.yaml
+      - run: node tests/test_card.mjs --example example.yaml
