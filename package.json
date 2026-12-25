@@ -8,6 +8,7 @@
     "screenshots": "node tests/screenshots.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/roboto": "5.3.1",
     "playwright": "1.63.0"
   }
 }
