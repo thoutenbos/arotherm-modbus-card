@@ -8,7 +8,7 @@
 // The rules behind the texts were checked by replaying recordings of two
 // machines, an aroTHERM plus and a Split plus.
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 
 /** The oldest firmware that has every sensor below under this name. */
 export const FIRMWARE = 'v0.11.0';
