@@ -3,36 +3,78 @@
 [![tests](https://github.com/thoutenbos/arotherm-modbus-card/actions/workflows/tests.yml/badge.svg)](https://github.com/thoutenbos/arotherm-modbus-card/actions/workflows/tests.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.png">
+  <img src="images/banner.png" alt="The card on a laptop with the refrigerant circuit, and on a phone with the efficiency of each hour. The energy flow of the card runs behind them: outside air and electricity go in, heat comes out">
+</picture>
+
 **See what your Vaillant aroTHERM heat pump is doing, and why.** One card for
 Home Assistant that turns some forty sensors into a page you can read at a
 glance, with the whole refrigerant circuit for those who want more.
 
-![The card on a laptop: a time bar of the last 24 hours, four key numbers, the status with its reason, temperatures, what is running, the refrigerant circuit with every reading in place, and how close the next defrost is](images/overview.png)
-
-*All pictures here show made-up readings.*
+*All pictures here show a made-up home.*
 
 ## What it shows
 
-- **What it is doing, and why.** "The house asks for 35 °C water, and the
-  controller sets the speed to match." And what comes next.
-- **The last 24 hours.** Heating, hot water, defrosts and rest in colour. Drag
-  the bar and the whole card shows that moment, or press play to watch it at a
-  minute per second.
-- **Every reading in its place.** Temperatures, pressures, speeds and flow stand
-  in the drawing where they are measured. Tap a number for its history, or a
-  part to read what it does.
-- **The next defrost, before it happens.** The outdoor coil fills with frost as
-  the defrost gets closer. During a defrost the drawing turns round, because the
-  circuit does:
+### Where the heat comes from
+
+Two bands go in, outside air and electricity, and one comes out: heat for the
+house or the hot water tank. The thicker the band, the more power. Above it are
+the last 24 hours: drag the bar and the whole card shows that moment, or press
+play. This is a whole day in a quarter of a minute, with a rest, a hot water run
+and three defrosts:
+
+![The last 24 hours played back. The bands follow the power, turn blue for hot water, and turn round during a defrost, when heat goes back out to melt the ice](images/replay.gif)
+
+### What it is doing, and why
+
+"The house asks for 33.5 °C water, and the controller sets the speed to match." And
+what comes next. Temperatures, pressures, speeds and flow stand in the drawing of
+the circuit where they are measured. Tap a number for its history, or a part to
+read what it does. During a defrost the drawing turns round, because the circuit
+does:
 
 ![The card in a dark theme, looking back at a defrost: the circuit runs backwards and takes heat from the house](images/defrost.png)
 
-It works on a phone as well, with a circuit drawn for a narrow screen:
+### Whether it is efficient for the weather
+
+One dot for each hour in the last 60 days: the COP against the outside
+temperature. You see at once if today is as good as usual, what a defrost costs,
+and what hot water does.
+
+![A cloud of dots that rises with the outside temperature: heating in orange, hours with a defrost in green and hot water in blue, with the last 24 hours on top](images/efficiency.png)
+
+### What the house needs
+
+The heat at each outside temperature, from your own days: free heat from the
+outside air on top of electricity. The house stands on it at the temperature now.
+With a room sensor you also get the W/K.
+
+![A hill of columns, higher when it is colder: electricity at the bottom, free heat from the outside air on top, and a house standing on the line of a usual day](images/house.png)
+
+### The next defrost, before it happens
+
+The outdoor coil fills with frost as the defrost gets closer. You see how close
+it is to the two limits that can start one, and how that went in the last 24
+hours.
+
+![A coil filled halfway with frost, the two limits, and a curve of the last 24 hours that rises to each defrost](images/frost.png)
+
+### On your phone too
+
+With a circuit drawn for a narrow screen:
 
 <p>
-  <img src="images/phone.png" width="366" alt="The card on a phone during a hot water run: time bar, key numbers and status">
+  <img src="images/phone.png" width="366" alt="The card on a phone during a hot water run: time bar, energy flow and status">
   <img src="images/phone-circuit.png" width="366" alt="The refrigerant circuit on a phone, with the hot water tank">
 </p>
+
+<details>
+<summary>The whole card in one picture</summary>
+
+![All parts of the card on a laptop, from the time bar to what the house needs](images/overview.png)
+
+</details>
 
 ## What you need
 
@@ -92,6 +134,7 @@ title: Heat pump
 prefix: arotherm_modbus      # what the entity IDs start with
 entities:                    # only for entities you renamed
   flow_temp: sensor.my_flow_temperature
+room_temperature: sensor.living_room_temperature   # for the W/K of the house
 animation: false             # no moving dots and fan, for slow wall tablets
 sections:                    # leave out to show all
   - time
@@ -101,17 +144,21 @@ sections:                    # leave out to show all
   - running
   - circuit
   - frost
+  - efficiency
+  - house
 ```
 
 | Section | What it is |
 |---|---|
-| `time` | The time bar. It uses Home Assistant's own history, so the recorder has to keep these sensors, as it does by default |
-| `numbers` | Electricity, heat, COP and water flow |
+| `time` | The time bar: a higher bar is more heat, with the electricity in yellow, and a defrost points down. It uses Home Assistant's own history, so the recorder has to keep these sensors, as it does by default |
+| `numbers` | The energy flow: heat from outside air, electricity, heat, COP and water flow. While the compressor is off, the totals of the last 24 hours |
 | `status` | What the heat pump is doing, why, and what comes next |
-| `temperatures` | The water, and the air outside |
+| `temperatures` | How far the compressor lifts the heat, from the air outside to the water. The lower that climb, the higher the COP. Also the water back, its difference (ΔT) and what was asked for |
 | `running` | Compressor, fan, pump, quiet mode and drip tray heater |
 | `circuit` | The refrigerant circuit |
-| `frost` | How close the next defrost is |
+| `frost` | How close the next defrost is, and the frost of the last 24 hours |
+| `efficiency` | The COP of each hour against the outside temperature, with a line at the temperature now. Heating, hours with a defrost and hot water each have their own colour. It uses the averages that Home Assistant keeps of these sensors, so it fills up by itself |
+| `house` | How much heat the house needs at each outside temperature, in kW: a column for every measured temperature, with how much of it is free from the outside air and how much is electricity. The house on top stands at the temperature now, and the last 24 hours have their own column. With the minimum modulation, and with a room sensor the W/K. It appears after about a week of heating |
 
 ## Good to know
 
@@ -119,10 +166,39 @@ sections:                    # leave out to show all
 - **The frost level is not a measurement of ice.** It is how far the unit is
   towards starting a defrost, as it works that out itself. In our recordings, a
   defrost usually followed within a quarter of an hour of passing 50%.
+- **What the house needs is an average over 24 hours**, without the hot water.
+  Sun, a fire or a lower thermostat make it lower, so days with the same weather
+  differ. Each column is the average of your days at that temperature in the last 60
+  days; point at it to see the lowest and the highest one. Pale columns are an
+  estimate, for weather that didn't last a whole day.
+- **The minimum modulation is measured on your own heat pump**: the heat it gives at
+  the lowest speed it allows itself. That speed is higher in the cold, so the line
+  can have a step, on our heat pump at 5 °C. Where the house needs less, the heat
+  pump has to pause. The line needs hours in which the compressor ran close to that
+  speed without a stop, and isn't there for other weather.
+- **W/K is the heat per degree between inside and outside.** The heat pump doesn't
+  report the temperature in the house, so this figure only appears if you set
+  `room_temperature`, and after some weeks with different weather. It is what the
+  heat pump supplies. The heat loss of the house itself is higher, because sun,
+  people and appliances heat it too.
+- **The dots are hourly averages of those estimates.** An hour with hot water usually
+  has heating in it too. That part is taken out with the help of the hours around
+  it, so the dot stands for the hot water only. With less than a quarter of an hour
+  of hot water, the hour is left out.
+- **A defrost counts against the hour it is in.** The unit counts the heat that it
+  takes from the house as delivered; here it is subtracted, and the hour gets the
+  colour of a defrost. A few are missed: when only the tail of a defrost falls in an
+  hour, or when the unit also stopped in it. Such a dot can sit too high.
 - **Missing parts are left out.** An aroTHERM Split plus has no requested flow
-  temperature and no water pressure, for example.
+  temperature and no water pressure, for example. Without the first, the hot water
+  is recognised by its temperature. With radiators that need almost as hot water,
+  some of it is counted as heating on cold days.
 - **Units and notation** follow your Home Assistant settings. Flow and pressure
   are shown in the unit you picked for those sensors.
+- **A fault comes with advice**, for what you can safely do yourself. It follows
+  Vaillant's manuals; apart from F.9998, we have not seen these faults on a real
+  heat pump. What the code means comes from the firmware, in the first version after
+  v0.11.0. Until then the card shows the code and the advice.
 - **Looking back can take a moment.** The card loads one hour of all sensors at
   a time, and is dimmed until that hour is there.
 - **The texts are in English only.** They were checked on recordings of an
@@ -153,7 +229,7 @@ without a build step. You need Node 22 for the tests:
 npm install
 npx playwright install chromium
 npm test                 # the logic on recorded moments, then the card in a browser
-npm run screenshots      # makes the pictures in this README again
+npm run screenshots      # makes the pictures in this README again (needs ffmpeg)
 ```
 
 `tests/states.json` holds 28 recorded moments of two heat pumps, from heating to
